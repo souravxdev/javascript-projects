@@ -11,7 +11,7 @@ const FONT_SIZE_STEP = 0.125;
 const quoteContainer = document.getElementById("quote-container");
 const quoteText = document.getElementById("quote");
 const authorText = document.getElementById("author");
-const twitterButton = document.getElementById("x-twitter");
+const shareButton = document.getElementById("share-x");
 const newQuoteButton = document.getElementById("new-quote");
 const loader = document.getElementById("loader");
 
@@ -24,7 +24,7 @@ function showLoader() {
   quoteContainer.hidden = true;
 }
 
-function removeLoader() {
+function hideLoader() {
   loader.hidden = true;
   quoteContainer.hidden = false;
 }
@@ -48,8 +48,8 @@ function showError() {
   quoteText.textContent = "Couldn't load quotes. Please try again.";
   authorText.textContent = "";
   // Nothing worth sharing; visibility keeps the button's space so New Quote stays put
-  twitterButton.style.visibility = "hidden";
-  removeLoader();
+  shareButton.style.visibility = "hidden";
+  hideLoader();
   fitQuoteText();
 }
 
@@ -64,7 +64,7 @@ async function getQuotes() {
     }
     const data = await response.json();
     apiQuotes = data.quotes;
-    newQuote();
+    showRandomQuote();
   } catch (error) {
     console.error(error);
     showError();
@@ -72,7 +72,7 @@ async function getQuotes() {
 }
 
 // Actions
-function newQuote() {
+function showRandomQuote() {
   // No quotes yet (the request failed): try loading them again
   if (apiQuotes.length === 0) {
     getQuotes();
@@ -80,26 +80,26 @@ function newQuote() {
   }
 
   showLoader();
-  twitterButton.style.visibility = "visible";
+  shareButton.style.visibility = "visible";
   const quote = apiQuotes[Math.floor(Math.random() * apiQuotes.length)];
 
   quoteText.textContent = quote.quote;
   authorText.textContent = quote.author || "Unknown";
 
   // Show the card first: hidden elements have no size to measure
-  removeLoader();
+  hideLoader();
   fitQuoteText();
 }
 
-function tweetQuote() {
+function shareOnX() {
   const text = `${quoteText.textContent} - ${authorText.textContent}`;
-  const twitterUrl = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
-  window.open(twitterUrl, "_blank");
+  const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+  window.open(shareUrl, "_blank");
 }
 
 // Event listeners
-newQuoteButton.addEventListener("click", newQuote);
-twitterButton.addEventListener("click", tweetQuote);
+newQuoteButton.addEventListener("click", showRandomQuote);
+shareButton.addEventListener("click", shareOnX);
 window.addEventListener("resize", fitQuoteText);
 
 // Start-up

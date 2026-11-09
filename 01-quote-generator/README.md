@@ -34,9 +34,18 @@ HTML, CSS (Flexbox, media queries) and vanilla JavaScript (`fetch`, `async/await
 
 - [ ] Keep quotes, current quote and error in a `state` object and draw the card with `render()`
 - [x] Order the file: constants → DOM → state → UI helpers → data → actions → events
-- [ ] Clearer names (`hideLoader`, `showRandomQuote`)
-- [ ] Use `<blockquote>` and `<figcaption>` for the quote
+- [x] Clearer names (`hideLoader`, `showRandomQuote`, `shareOnX`)
 - [ ] Re-fit the text once the web font has loaded (`document.fonts.ready`)
+
+**Accessibility**
+
+- [ ] Use `<figure>`, `<blockquote>` and `<figcaption>` for the quote and author
+- [ ] Add a page heading (`<h1>`, visually hidden if needed)
+- [ ] Announce the author too, not only the quote (`aria-live` on the whole quote)
+- [ ] Give the loader `role="status"` and a "Loading quotes" label
+- [ ] Hide decorative icons from screen readers (`aria-hidden="true"`)
+- [ ] Respect `prefers-reduced-motion` for the spinner and button press
+- [ ] Check with Lighthouse, axe DevTools and VoiceOver, keyboard only and at 200% zoom
 
 **Features**
 
