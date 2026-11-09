@@ -33,8 +33,8 @@ HTML, CSS (Flexbox, media queries) and vanilla JavaScript (`fetch`, `async/await
 **Code quality**
 
 - [ ] Keep quotes, current quote and error in a `state` object and draw the card with `render()`
-- [ ] Order the file: constants → DOM → state → UI helpers → data → actions → events
-- [ ] Clearer names (`hideLoader`, `showRandomQuote`) and move `API_URL` to a constant
+- [x] Order the file: constants → DOM → state → UI helpers → data → actions → events
+- [ ] Clearer names (`hideLoader`, `showRandomQuote`)
 - [ ] Use `<blockquote>` and `<figcaption>` for the quote
 - [ ] Re-fit the text once the web font has loaded (`document.fonts.ready`)
 
