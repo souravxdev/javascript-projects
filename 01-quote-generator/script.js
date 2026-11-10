@@ -1,6 +1,7 @@
 // Constants
 // limit=0 returns every quote instead of the default 30
 const API_URL = "https://dummyjson.com/quotes?limit=0";
+const ERROR_MESSAGE = "Couldn't load quotes. Please try again.";
 
 // Quote font size range, in rem
 const MAX_FONT_SIZE = 2.75;
@@ -15,18 +16,33 @@ const shareButton = document.getElementById("share-x");
 const newQuoteButton = document.getElementById("new-quote");
 const loader = document.getElementById("loader");
 
-// State
-let apiQuotes = [];
+// State: the single source of truth. Change it, then call render().
+const state = {
+  quotes: [], // [{ text, author }]
+  currentQuote: null,
+  isLoading: false,
+  error: null,
+};
 
-// UI helpers
-function showLoader() {
-  loader.hidden = false;
-  quoteContainer.hidden = true;
-}
+// Render: draw the page from state. Never reads data back from the page.
+function render() {
+  loader.hidden = !state.isLoading;
+  quoteContainer.hidden = state.isLoading;
+  if (state.isLoading) return;
 
-function hideLoader() {
-  loader.hidden = true;
-  quoteContainer.hidden = false;
+  if (state.error) {
+    quoteText.textContent = ERROR_MESSAGE;
+    authorText.textContent = "";
+  } else {
+    quoteText.textContent = state.currentQuote.text;
+    authorText.textContent = state.currentQuote.author;
+  }
+
+  // Nothing worth sharing on error; visibility keeps the button's space so New Quote stays put
+  shareButton.style.visibility = state.error ? "hidden" : "visible";
+
+  // Runs after the card is shown: hidden elements have no size to measure
+  fitQuoteText();
 }
 
 // Shrink the quote text until the card's content fits its fixed height
@@ -43,19 +59,16 @@ function fitQuoteText() {
   }
 }
 
-// Show a friendly message in the card instead of a quote
-function showError() {
-  quoteText.textContent = "Couldn't load quotes. Please try again.";
-  authorText.textContent = "";
-  // Nothing worth sharing; visibility keeps the button's space so New Quote stays put
-  shareButton.style.visibility = "hidden";
-  hideLoader();
-  fitQuoteText();
+function getRandomQuote() {
+  return state.quotes[Math.floor(Math.random() * state.quotes.length)];
 }
 
 // Data
 async function getQuotes() {
-  showLoader();
+  state.isLoading = true;
+  state.error = null;
+  render();
+
   try {
     const response = await fetch(API_URL);
     // fetch only rejects on network failure, so check for 404/500 ourselves
@@ -63,37 +76,40 @@ async function getQuotes() {
       throw new Error(`Quotes request failed with status ${response.status}`);
     }
     const data = await response.json();
-    apiQuotes = data.quotes;
-    showRandomQuote();
+    if (!data.quotes?.length) {
+      throw new Error("Quotes response was empty");
+    }
+    // Convert the API's shape to ours once, here, so the rest of the app doesn't depend on it
+    state.quotes = data.quotes.map((quote) => ({
+      text: quote.quote,
+      author: quote.author || "Unknown",
+    }));
+    state.currentQuote = getRandomQuote();
   } catch (error) {
     console.error(error);
-    showError();
+    state.error = error;
+  } finally {
+    state.isLoading = false;
+    render();
   }
 }
 
 // Actions
 function showRandomQuote() {
   // No quotes yet (the request failed): try loading them again
-  if (apiQuotes.length === 0) {
+  if (state.quotes.length === 0) {
     getQuotes();
     return;
   }
 
-  showLoader();
-  shareButton.style.visibility = "visible";
-  const quote = apiQuotes[Math.floor(Math.random() * apiQuotes.length)];
-
-  quoteText.textContent = quote.quote;
-  authorText.textContent = quote.author || "Unknown";
-
-  // Show the card first: hidden elements have no size to measure
-  hideLoader();
-  fitQuoteText();
+  state.currentQuote = getRandomQuote();
+  render();
 }
 
 function shareOnX() {
-  const text = `${quoteText.textContent} - ${authorText.textContent}`;
-  const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+  if (!state.currentQuote) return;
+  const { text, author } = state.currentQuote;
+  const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent(`${text} - ${author}`)}`;
   window.open(shareUrl, "_blank");
 }
 

@@ -32,7 +32,7 @@ HTML, CSS (Flexbox, media queries) and vanilla JavaScript (`fetch`, `async/await
 
 **Code quality**
 
-- [ ] Keep quotes, current quote and error in a `state` object and draw the card with `render()`
+- [x] Keep quotes, current quote and error in a `state` object and draw the card with `render()`
 - [x] Order the file: constants → DOM → state → UI helpers → data → actions → events
 - [x] Clearer names (`hideLoader`, `showRandomQuote`, `shareOnX`)
 - [ ] Re-fit the text once the web font has loaded (`document.fonts.ready`)
